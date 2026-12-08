@@ -1,0 +1,5 @@
+<launch>
+    <node pkg="my_pkg" exec="serial_bridge" name="serial_bridge" output="screen"/>
+    <node pkg="my_pkg" exec="trajectory_test" name="trajectory_test" output="screen"/>
+    <node pkg="my_pkg" exec="pick_and_place_server" name="pick_and_place_server" output="screen"/>
+</launch>

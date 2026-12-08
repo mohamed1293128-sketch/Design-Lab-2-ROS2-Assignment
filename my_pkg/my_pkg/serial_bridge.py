@@ -1,9 +1,13 @@
+#!/usr/bin/env python3
 import rclpy
 import serial
 import math
 
 from rclpy.node import Node
 from trajectory_msgs.msg import JointTrajectory
+
+# servo angle (deg) at which each joint is physically straight (URDF = 0)
+OFFSETS = {'joint1': 90, 'joint2': 90, 'joint3': 90, 'joint4': 90}
 
 
 class SerialBridge(Node):
@@ -26,9 +30,8 @@ class SerialBridge(Node):
         self.get_logger().info('Serial bridge started')
 
     #Angle conversion method
-    def angle_to_servo(self, radians, offset=90):
-        degrees = round(math.degrees(radians) + offset)
-        return degrees
+    def angle_to_servo(self, radians, offset):
+        return round(math.degrees(radians) + offset)
 
     #Callback for trajectory messages
     def trajectory_callback(self, msg):
@@ -37,7 +40,7 @@ class SerialBridge(Node):
 
         positions = msg.points[-1].positions
 
-        required_joints = [
+        joints = [
             'joint1',
             'joint2',
             'joint3',
@@ -46,64 +49,40 @@ class SerialBridge(Node):
         ]
 
         # Ensure all required joints exist
-        if not all(joint in msg.joint_names for joint in required_joints):
+        if not all(joint in msg.joint_names for joint in joints):
             self.get_logger().warn('Missing joint in trajectory')
             return
 
         # Map joint names to positions
         joint_positions = {
-            name: positions[msg.joint_names.index(name)]
-            for name in required_joints
-        }
+            name: positions[msg.joint_names.index(name)] for name in joints}
 
-        #Convert from radians to degrees and apply offsets
-        # Base: -60 to +60 -> 30 to 150
-        base = self.angle_to_servo(
-            joint_positions['joint1']
-        )
-
-        # Shoulder: centered at 90
-        shoulder = self.angle_to_servo(
-            joint_positions['joint2']
-        )
-
-        # Elbow: centered at 90
-        elbow = self.angle_to_servo(
-            joint_positions['joint3']
-        )
-
-        # Wrist: centered at 90
-        wrist = self.angle_to_servo(
-            joint_positions['joint4']
-        )
+        # Convert from radians to servo degrees using each joint's offset
+        base     = self.angle_to_servo(joint_positions['joint1'], OFFSETS['joint1'])
+        shoulder = self.angle_to_servo(joint_positions['joint2'], OFFSETS['joint2'])
+        elbow    = self.angle_to_servo(joint_positions['joint3'], OFFSETS['joint3'])
+        wrist    = self.angle_to_servo(joint_positions['joint4'], OFFSETS['joint4'])
 
         # Gripper: absolute 0 to 90
-        gripper = round(
-            math.degrees(joint_positions['joint5'])
-        )
+        gripper = round(math.degrees(joint_positions['joint5']))
 
-        #Constrain angles to valid ranges
-        base = max(30, min(150, base))
-        shoulder = max(60, min(120, shoulder))
-        elbow = max(45, min(135, elbow))
-        wrist = max(45, min(135, wrist))
+        # Constrain angles to valid ranges
+        base = max(0, min(120, base))
+        shoulder = max(60, min(165, shoulder))
+        elbow = max(45, min(160, elbow))
+        wrist = max(0, min(140, wrist))
         gripper = max(0, min(90, gripper))
 
-        #Serial command
-        command = (
-            f'{base},{shoulder},{elbow},{wrist},{gripper}\n'
-        )
-
+        # Serial command
+        command = f'{base},{shoulder},{elbow},{wrist},{gripper}\n'
         self.esp.write(command.encode())
 
         self.get_logger().info(
             f'Sent: {base},{shoulder},{elbow},{wrist},{gripper}'
         )
 
-
 def main(args=None):
     rclpy.init(args=args)
-
     node = SerialBridge()
 
     try:
@@ -113,10 +92,11 @@ def main(args=None):
     finally:
         if node.esp.is_open:
             node.esp.close()
-
+                
         node.destroy_node()
-        rclpy.shutdown()
 
+        if rclpy.ok():
+            rclpy.shutdown()
 
 if __name__ == '__main__':
     main()

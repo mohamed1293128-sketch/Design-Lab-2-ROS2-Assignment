@@ -19,37 +19,37 @@ Adafruit_PWMServoDriver pwm(0x40);
 
 //LIMITS
 // Base
-#define BASE_MIN 30
-#define BASE_MAX 150
+#define BASE_MIN 0
+#define BASE_MAX 120
 
 // Shoulder
 #define SHOULDER_MIN 60
-#define SHOULDER_MAX 120
+#define SHOULDER_MAX 165
 
 // Elbow
 #define ELBOW_MIN 45
-#define ELBOW_MAX 135
+#define ELBOW_MAX 160
 
 // Wrist
-#define WRIST_MIN 45
-#define WRIST_MAX 135
+#define WRIST_MIN 0
+#define WRIST_MAX 140
 
 // Gripper
 #define GRIPPER_MIN 0
 #define GRIPPER_MAX 90
 
 //CURRENT POSITIONS
-int current_base = 0;
+int current_base = 90;
 int current_shoulder = 90;
 int current_elbow = 90;
-int current_wrist = 0;
+int current_wrist = 90;
 int current_gripper = 90;
 
 //TARGET POSITIONS
-int target_base = 0;
+int target_base = 90;
 int target_shoulder = 90;
 int target_elbow = 90;
-int target_wrist = 0;
+int target_wrist = 90;
 int target_gripper = 90;
 
 unsigned long previous_move = 0;

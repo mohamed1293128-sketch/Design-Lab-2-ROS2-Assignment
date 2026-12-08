@@ -26,6 +26,9 @@ setup(
         'console_scripts': [
             'serial_bridge = my_pkg.serial_bridge:main',
             'arm_publisher = my_pkg.publisher:main',
+            'trajectory_publisher = my_pkg.trajectory_publisher:main',
+            'trajectory_test = my_pkg.trajectory_test:main',
+            'pick_and_place_server = my_pkg.pick_and_place_server:main',
         ],
     },
 )

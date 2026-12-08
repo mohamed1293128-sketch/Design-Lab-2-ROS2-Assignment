@@ -1,4 +1,6 @@
 <launch>
+    <set_env name="IGN_GAZEBO_SYSTEM_PLUGIN_PATH" value="/opt/ros/humble/lib" />
+
     <let name="urdf_path"
          value="$(find-pkg-share description)/urdf/main_robot.urdf.xacro" />
 
@@ -8,8 +10,10 @@
     <let name="world_path"
          value="$(find-pkg-share bringup)/world/arm.world.sdf" />
 
-    <!-- Gazebo -->
-    <executable cmd="gz sim -r $(var world_path)" output="screen" />
+    <!-- Ignition Gazebo -->
+    <include file="$(find-pkg-share ros_ign_gazebo)/launch/ign_gazebo.launch.py">
+        <arg name="ign_args" value="-r $(var world_path)" />
+    </include>
 
     <!-- Gazebo Bridge -->
     <node pkg="ros_gz_bridge" exec="parameter_bridge">
@@ -21,14 +25,17 @@
     <node pkg="robot_state_publisher" exec="robot_state_publisher">
         <param name="robot_description"
                value="$(command 'xacro $(var urdf_path)')" />
+        <param name="use_sim_time" value="true" />
     </node>
 
     <!-- RViz -->
     <node pkg="rviz2" exec="rviz2" output="screen"
-          args="-d $(var rviz_config_path)" />
+          args="-d $(var rviz_config_path)">
+        <param name="use_sim_time" value="true" />
+    </node>
 
     <!-- Spawn Robot -->
-    <node pkg="ros_gz_sim" exec="create" output="screen"
+    <node pkg="ros_ign_gazebo" exec="create" output="screen"
           args="-topic robot_description -name robotic_arm -z 0.78" />
 
     <!-- Controllers -->

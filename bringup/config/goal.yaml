@@ -1,0 +1,6 @@
+pick_pose:
+  position: {x: -0.146, y: 0.068, z: 0.369}
+  orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+drop_pose:
+  position: {x: -0.146, y: -0.068, z: 0.369}
+  orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}

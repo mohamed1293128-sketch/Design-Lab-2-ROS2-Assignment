@@ -1,0 +1,17 @@
+# 1. Launch Simulation (Gazebo + RViz)
+ros2 launch bringup sim.launch.xml
+
+# 2. Run Pick and Place Action Server
+ros2 run my_pkg pick_and_place_server
+
+# 3. Send Pick and Place Goal (Direct Coordinates)
+ros2 action send_goal /pick_and_place interfaces/action/PickAndPlace "{pick_pose: {position: {x: 0.15, y: 0.0, z: 0.42}}, drop_pose: {position: {x: 0.10, y: 0.05, z: 0.44}}}" --feedback
+
+# 4. Send Pick and Place Goal (From YAML file)
+ros2 action send_goal /pick_and_place interfaces/action/PickAndPlace "$(cat ~/lab3_ws/src/bringup/config/goal.yaml)" --feedback
+
+# 5. Direct Joint Trajectory Test (4-DOF)
+ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory "{joint_names: [joint1, joint2, joint3, joint4], points: [{positions: [0.0, 0.5, -0.5, 0.0], time_from_start: {sec: 1}}]}"
+
+# 6. Bonus: Launch MoveIt 2 Motion Planning
+ros2 launch moveit_config demo.launch.py
