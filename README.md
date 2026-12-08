@@ -1,4 +1,4 @@
-# Design Lab 2 — ROS 2 Robotic Arm
+# Design Lab 2 & 3 — ROS 2 Robotic Arm
 
 A ROS 2 project for modeling, visualizing, manually controlling, and performing basic kinematics and pick-and-place operations with a 4-DOF robotic arm. The hardware interface controls five servos (four arm joints and one gripper) using an ESP32 and PCA9685 PWM driver.
 
